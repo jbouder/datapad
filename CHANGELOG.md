@@ -39,6 +39,8 @@ changes the format says so here under **Export format**.
 
 - Keep the summary model libraries compatible with the upgraded WebLLM,
   with updated pinned downloads and integrity hashes.
+- Pin the build tools' `cross-spawn` to a patched release (critical
+  advisory GHSA-ghv9-86vm-4v8m).
 - Editing a saved note now guards against leaving with unsaved changes.
   A link, Back, Forward, Leave or closing a panel asks "Save changes to
   this note?" (Discard or Save note), then goes on. Before, only a new
