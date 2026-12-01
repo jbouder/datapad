@@ -21,10 +21,10 @@ import { SUMMARY_MODELS } from '#shared/summaries';
  */
 
 /** The WebLLM build these libraries are for (its `modelVersion`). */
-export const WEBLLM_MODEL_VERSION = 'v0_2_86/base';
+export const WEBLLM_MODEL_VERSION = 'v0_2_87/base';
 
 /** mlc-ai/binary-mlc-llm-libs at a commit, not `main`. */
-export const MODEL_LIB_COMMIT = '00fe7a40e57e5e8eb9fef87526a4bf28ad5846c0';
+export const MODEL_LIB_COMMIT = '5b7251f3bdce957be2a7bf73a6f6c560d9874df4';
 
 const MODEL_LIB_PREFIX = `https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/${MODEL_LIB_COMMIT}/web-llm-models/${WEBLLM_MODEL_VERSION}/`;
 
@@ -49,7 +49,7 @@ export const MODEL_PINS: Record<string, Pin> = {
     revision: '80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc',
     lib: 'Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm',
     libSri:
-      'sha384-Nl0m2ynzyk2i2j+XyK8Og/dAjX2xlKfgrkjOCwmhQEgmOit1qbAqcrhKy9WjE0J4',
+      'sha384-HYefZvkREfflCquVaivHxf5fs3k3OYE6Zs8texL5vI6FP3g+HWIx8B5/rQu2IvO+',
     configSri:
       'sha384-X+UwGfB2vtN1DuSZFxz1/41rzSrFguvyGeha2kgsNuD8HOxT7CgMQqI+8+70J0co',
     vramMB: 2036.66,
@@ -59,7 +59,7 @@ export const MODEL_PINS: Record<string, Pin> = {
     revision: 'a5c9fab855e3ccbdfed2e7e69683d75f30332161',
     lib: 'Qwen3-4B-q4f16_1_cs1k-webgpu.wasm',
     libSri:
-      'sha384-UI6LgZYcCgIdelusHFxuBMRNhkUKhxLXvMmW71jcrJVQio574h1T1jFYJb8Ka9N8',
+      'sha384-cwAPeZ0xlwml4GreBfWz6rgWtDDJX94WJKQozkQMBK9DNE3aPvYeYOWKlHhrMbry',
     configSri:
       'sha384-Yo1DjNqBDvWubvvsyygtHsm1QMVZSH2/kEysKCGdOFTlH3pYFhOkkv5HTm9H7EBV',
     vramMB: 3431.59,
@@ -69,7 +69,7 @@ export const MODEL_PINS: Record<string, Pin> = {
     revision: 'b3d55c289eae58f77095f5b68c895eeea358ee09',
     lib: 'Qwen3-8B-q4f16_1_cs1k-webgpu.wasm',
     libSri:
-      'sha384-9n+UFYZ4MJEaacxyJMsHc+XLoZeLl+qFi5coUAi1FDDz5mNyKKVdmV6w/U2+7EBJ',
+      'sha384-/fFJDQcRiXD+AVmsn1dow7NdObsWwdx1W7UmdVJfteSK83MPpRfdcYBTlCzwUfbx',
     configSri:
       'sha384-yuak+7g940x0KPOHegKbpGI+J4DErBfraqicWC/nhcSxrWeZlGH2qY9ora+vMPki',
     vramMB: 5695.78,

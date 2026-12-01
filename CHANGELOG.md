@@ -37,6 +37,8 @@ changes the format says so here under **Export format**.
 
 ### Fixed
 
+- Keep the summary model libraries compatible with the upgraded WebLLM,
+  with updated pinned downloads and integrity hashes.
 - Editing a saved note now guards against leaving with unsaved changes.
   A link, Back, Forward, Leave or closing a panel asks "Save changes to
   this note?" (Discard or Save note), then goes on. Before, only a new
