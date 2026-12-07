@@ -26,6 +26,8 @@ changes the format says so here under **Export format**.
 - `/` now goes to the capture line with `/` typed in, so its menu of
   things to make opens. On a page with no capture line it still opens
   search. `⌘K` (`Ctrl+K`) always opens search.
+- The `+` at the start of the capture line is now a button. It opens
+  the same `/` menu.
 
 ### Added
 

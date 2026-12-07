@@ -143,13 +143,13 @@ export function HelpPage({ section }: { section?: string }) {
             <code>#project</code> files it and <code>@Name</code> mentions
             someone. Chips say what it will become before you press Enter.{' '}
             <Key>/</Key> at the start makes something else (press <Key>/</Key>{' '}
-            anywhere to jump here with the menu open): <code>/meeting</code> (a
-            day and time in the line, today if none), <code>/milestone</code>{' '}
-            (needs a project and a date), <code>/project</code> and{' '}
-            <code>/person</code>, or forces <code>/note</code>,{' '}
-            <code>/task</code>, <code>/decide</code> or <code>/waiting</code>.
-            Shift+Enter opens the full note composer. In a room, what you write
-            belongs to the room.
+            anywhere, or the + at the start of the line, to open the menu):{' '}
+            <code>/meeting</code> (a day and time in the line, today if none),{' '}
+            <code>/milestone</code> (needs a project and a date),{' '}
+            <code>/project</code> and <code>/person</code>, or forces{' '}
+            <code>/note</code>, <code>/task</code>, <code>/decide</code> or{' '}
+            <code>/waiting</code>. Shift+Enter opens the full note composer. In
+            a room, what you write belongs to the room.
           </Term>
           <Term name="Search">
             <Key>⌘K</Key> finds any project, task, note, meeting, org, person or

@@ -238,23 +238,20 @@ export function CaptureLine({
     if (!next.trim()) setForce(null);
   };
 
-  // `/` anywhere (AppShell): type `/` into an empty line so the command
-  // menu opens; a line with text just takes focus.
+  // `/` anywhere (AppShell) and the + button: type `/` into an empty line
+  // so the command menu opens; a line with text just takes focus.
   const textRef = useRef(text);
   textRef.current = text;
+  const openCommands = () => {
+    const el = input.current;
+    if (!el) return;
+    el.focus();
+    if (textRef.current) return;
+    change('/');
+    pendingCaret.current = 1;
+  };
   // biome-ignore lint/correctness/useExhaustiveDependencies: registered once; reads the text through its ref
-  useEffect(
-    () =>
-      onStartCommand(() => {
-        const el = input.current;
-        if (!el) return;
-        el.focus();
-        if (textRef.current) return;
-        change('/');
-        pendingCaret.current = 1;
-      }),
-    [],
-  );
+  useEffect(() => onStartCommand(openCommands), []);
 
   const clear = () => {
     change('');
@@ -349,11 +346,19 @@ export function CaptureLine({
           <label htmlFor={CAPTURE_ID} className="sr-only">
             Capture
           </label>
-          <PlusIcon
-            weight="bold"
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground"
-          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Make something"
+            title="Make something (/)"
+            className="press absolute top-0 left-0 z-10 size-11 text-muted-foreground desk:size-9"
+            // Keep the line focused so the menu opens under it.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={openCommands}
+          >
+            <PlusIcon weight="bold" />
+          </Button>
           <Input
             ref={input}
             id={CAPTURE_ID}
@@ -369,7 +374,7 @@ export function CaptureLine({
             placeholder="Capture: a note, [ ] a task, ? to decide, #project, @person, / to make more"
             autoComplete="off"
             enterKeyHint="done"
-            className="h-11 pr-11 pl-8 text-base desk:h-9 desk:pr-9 desk:text-sm"
+            className="h-11 pr-11 pl-11 text-base desk:h-9 desk:pr-9 desk:pl-9 desk:text-sm"
             onChange={(e) => {
               change(e.target.value);
               track(e.target);
