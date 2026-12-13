@@ -238,18 +238,20 @@ export function CaptureLine({
     if (!next.trim()) setForce(null);
   };
 
-  // `/` anywhere (AppShell) and the + button: type `/` into an empty line
-  // so the command menu opens; a line with text just takes focus.
+  // `/` anywhere (AppShell) types `/` into an empty line so the command
+  // menu opens; the + button starts a task. A line with text just takes focus.
   const textRef = useRef(text);
   textRef.current = text;
-  const openCommands = () => {
+  const start = (prefix: string) => {
     const el = input.current;
     if (!el) return;
     el.focus();
     if (textRef.current) return;
-    change('/');
-    pendingCaret.current = 1;
+    change(prefix);
+    pendingCaret.current = prefix.length;
   };
+  const openCommands = () => start('/');
+  const startTask = () => start('/task ');
   // biome-ignore lint/correctness/useExhaustiveDependencies: registered once; reads the text through its ref
   useEffect(() => onStartCommand(openCommands), []);
 
@@ -350,12 +352,12 @@ export function CaptureLine({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Make something"
-            title="Make something (/)"
+            aria-label="New task"
+            title="New task"
             className="press absolute top-0 left-0 z-10 size-11 text-muted-foreground desk:size-9"
             // Keep the line focused so the menu opens under it.
             onMouseDown={(e) => e.preventDefault()}
-            onClick={openCommands}
+            onClick={startTask}
           >
             <PlusIcon weight="bold" />
           </Button>

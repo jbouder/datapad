@@ -197,16 +197,15 @@ test('/ anywhere opens the capture line with its command menu', async ({
   await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
 });
 
-test('the + button opens the command menu', async ({ page }) => {
+test('the + button starts a task', async ({ page }) => {
   await openLive(page);
   const line = capture(page);
-  await page.getByRole('button', { name: 'Make something' }).click();
+  await page.getByRole('button', { name: 'New task' }).click();
   await expect(line).toBeFocused();
-  await expect(line).toHaveValue('/');
-  const menu = page.getByRole('listbox', { name: 'Commands' });
-  await expect(menu.getByRole('option').first()).toBeVisible();
-  await menu.getByRole('option', { name: /task/ }).first().click();
   await expect(line).toHaveValue('/task ');
+  await page.keyboard.type('Ship it');
+  await expect(line).toHaveValue('/task Ship it');
+  await expect(chips(page).first()).toHaveText('Task');
 });
 
 test('an unknown name can be added to People', async ({ page, request }) => {
