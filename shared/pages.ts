@@ -755,6 +755,7 @@ export const PAGES: Record<PageKey, PageSpec> = {
         [
           { value: 'list', label: 'List' },
           { value: 'cards', label: 'Cards' },
+          { value: 'table', label: 'Table' },
         ],
         'list',
       ),

@@ -317,6 +317,7 @@ export const getRoom = defineTool({
         id: person.id,
         name: person.name,
         role: person.role,
+        location: person.location ?? '',
         me: person.me,
       },
       stateLine: personStateLine(person, projects.length, open).join(' · '),

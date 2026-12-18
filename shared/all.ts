@@ -538,10 +538,12 @@ function compareMixed(sort: MixedSort, dir: 1 | -1) {
   };
 }
 
-/** People whose name or role has every word of Find. */
+/** People whose name, role or location has every word of Find. */
 function personMatches(person: Person, q: string): boolean {
   const words = queryWords(q);
-  const text = lower(`${person.name}\n${person.role}`);
+  const text = lower(
+    `${person.name}\n${person.role}\n${person.location ?? ''}`,
+  );
   return words.every((w) => text.includes(w));
 }
 

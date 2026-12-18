@@ -1,9 +1,14 @@
-import { ListIcon, PlusIcon, SquaresFourIcon } from '@phosphor-icons/react';
+import {
+  ListIcon,
+  PlusIcon,
+  SquaresFourIcon,
+  TableIcon,
+} from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { findText } from '#shared/pages';
 import { findPeople } from '#shared/people';
 import { meId, peopleStats, statsFor } from '#shared/select';
-import { settingsOf } from '#shared/types';
+import { type Person, settingsOf } from '#shared/types';
 import { Initials } from '@/components/Initials';
 import { FindField } from '@/components/inputs/FindField';
 import { CardGrid } from '@/components/layouts/CardGrid';
@@ -17,6 +22,7 @@ import {
   type ViewOption,
   ViewSwitcher,
 } from '@/components/layouts/ViewSwitcher';
+import { PeopleTable } from '@/components/people/PeopleTable';
 import { PersonForm } from '@/components/people/PersonForm';
 import { YouTag } from '@/components/people/YouTag';
 import { Button } from '@/components/ui/button';
@@ -26,15 +32,21 @@ import { linkProps } from '@/lib/router';
 import { usePageQuery } from '@/providers/PagePrefsProvider';
 import { useToast } from '@/providers/ToastProvider';
 
-type PeopleLayout = 'list' | 'cards';
+type PeopleLayout = 'list' | 'cards' | 'table';
 
 export const PEOPLE_VIEWS: readonly ViewOption<PeopleLayout>[] = [
   { id: 'list', label: 'List', icon: ListIcon },
   { id: 'cards', label: 'Cards', icon: SquaresFourIcon },
+  { id: 'table', label: 'Table', icon: TableIcon },
 ];
 
 function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Role and location, each when set, as one line. */
+function details(p: Person): string {
+  return [p.role, p.location ?? ''].filter(Boolean).join(' · ');
 }
 
 /**
@@ -91,8 +103,8 @@ interface Editing {
 }
 
 /**
- * People, as a List (everyone by name) or Cards (one card per person with
- * their counts). Each opens the person's room (`/people/:id`, #329). Add
+ * People, as a List (everyone by name), Cards (one card per person with
+ * their counts) or a Table (every detail, one column each). Each opens the person's room (`/people/:id`, #329). Add
  * goes through the person panel; Edit and Remove are in the room.
  */
 export function PeopleView() {
@@ -152,7 +164,7 @@ export function PeopleView() {
           find={
             <FindField
               value={q}
-              placeholder="Name, role or org"
+              placeholder="Name, role, location or org"
               onChange={(text) =>
                 change({ q: text || null }, { replace: true })
               }
@@ -167,6 +179,8 @@ export function PeopleView() {
             <div className="self-start">
               <ListEmpty state={listFilters}>No people yet.</ListEmpty>
             </div>
+          ) : view === 'table' ? (
+            <PeopleTable people={people} />
           ) : view === 'list' ? (
             <ul
               aria-label="People"
@@ -183,9 +197,9 @@ export function PeopleView() {
                         <span className="truncate font-medium">{p.name}</span>
                         {p.me && <YouTag />}
                       </span>
-                      {p.role && (
+                      {details(p) && (
                         <span className="truncate text-xs text-muted-foreground">
-                          {p.role}
+                          {details(p)}
                         </span>
                       )}
                     </span>
@@ -214,9 +228,9 @@ export function PeopleView() {
                         <span className="truncate font-medium">{p.name}</span>
                         {p.me && <YouTag />}
                       </span>
-                      {p.role && (
+                      {details(p) && (
                         <span className="truncate text-xs text-muted-foreground">
-                          {p.role}
+                          {details(p)}
                         </span>
                       )}
                       <span className="text-xs text-muted-foreground tabular-nums">

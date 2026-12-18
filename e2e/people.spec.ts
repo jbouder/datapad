@@ -6,6 +6,7 @@ import {
   expectNoSidewaysScroll,
   expectSaved,
   fillNote,
+  isMobile,
   openLive,
   SEED,
   test,
@@ -203,4 +204,71 @@ test('Find narrows People by name or role, and Clear filters brings them back', 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Han Solo' }),
   ).toBeVisible();
+});
+
+test('a location on a person, Find by it, and the Table of every detail', async ({
+  page,
+  request,
+}) => {
+  await request.post('/api/import', { data: SEED });
+  await openLive(page, '/people/u-chewie');
+  const chewie = room(page);
+  await expect(chewie.locator('[data-state-line]')).not.toContainText(
+    'Kashyyyk',
+  );
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Edit Chewbacca' });
+  await panel.getByRole('textbox', { name: 'Location' }).fill('Kashyyyk');
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(panel).toBeHidden();
+  await expect(chewie.locator('[data-state-line]')).toContainText(
+    'First mate · Kashyyyk',
+  );
+  await expectSaved(page);
+  const data = await (await request.get('/api/export.json')).json();
+  expect(data.people['u-chewie'].location).toBe('Kashyyyk');
+
+  // Find reads the location; the list shows it beside the role.
+  await page.goto('/settings/people');
+  await page.getByRole('searchbox', { name: 'Find' }).fill('kashyyyk');
+  await expect(people(page).getByRole('link')).toHaveText([
+    /Chewbacca\s*First mate · Kashyyyk/,
+  ]);
+  await page.getByRole('searchbox', { name: 'Find' }).fill('');
+
+  // The Table: one row per person, every detail in its own column.
+  await page.locator('label', { hasText: 'Table' }).click();
+  await expect(page).toHaveURL(/view=table/);
+  if (isMobile(page)) {
+    const han = page.getByRole('link', { name: /Han Solo/ });
+    await expect(han).toContainText('Captain · Corellia');
+    await expect(han).toContainText('1 open');
+  } else {
+    const table = page.getByRole('table', { name: 'People' });
+    await expect(
+      table.getByRole('columnheader').filter({ visible: true }),
+    ).toHaveText([
+      /Name/,
+      /Role/,
+      /Location/,
+      /Orgs/,
+      /Projects/,
+      /Open/,
+      /Waiting on them/,
+    ]);
+    const han = table.getByRole('row').filter({ hasText: 'Han Solo' });
+    await expect(han).toContainText('Captain');
+    await expect(han).toContainText('Corellia');
+    await expect(han).toContainText('Echo Base relocation');
+    // Location sorts A–Z with blanks last.
+    await table.getByRole('button', { name: /Location/ }).click();
+    await expect(
+      table.getByRole('row').nth(1).getByRole('link').first(),
+    ).toHaveText('Mon Mothma');
+  }
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  // The layout is remembered after navigating.
+  await page.goto('/settings/people');
+  await expect(page.getByRole('radio', { name: 'Table' })).toBeChecked();
 });

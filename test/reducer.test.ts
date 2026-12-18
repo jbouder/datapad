@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '#shared/limits';
-import { ExportSchema, type Op, type OpOf, OpSchema } from '#shared/protocol';
+import {
+  ExportSchema,
+  type Op,
+  type OpOf,
+  OpSchema,
+  PersonSchema,
+} from '#shared/protocol';
 import { type Changed, merge, OpError, reduce } from '#shared/reducer';
 import { undoTaskOps } from '#shared/tasks';
 import {
@@ -1981,7 +1987,7 @@ describe('people', () => {
       patch: { me: true },
     }).state;
     expect(Object.values(state.people).filter((p) => p.me)).toEqual([
-      { id: 'u3', name: 'Chewbacca', role: '', me: true },
+      { id: 'u3', name: 'Chewbacca', role: '', location: '', me: true },
     ]);
     state = at(state, {
       type: 'addPerson',
@@ -1994,6 +2000,48 @@ describe('people', () => {
         .filter((p) => p.me)
         .map((p) => p.id),
     ).toEqual(['u4']);
+  });
+
+  it('adds a person with a location, edits it and clears it', () => {
+    let state = at(base(), {
+      type: 'addPerson',
+      id: 'u2',
+      name: 'Han Solo',
+      role: 'Pilot',
+      location: 'Corellia',
+    }).state;
+    expect(state.people.u2?.location).toBe('Corellia');
+    expect(state.people.u1?.location).toBe('');
+    state = at(state, {
+      type: 'editPerson',
+      id: 'u2',
+      patch: { location: 'Hoth' },
+    }).state;
+    expect(state.people.u2).toEqual({
+      id: 'u2',
+      name: 'Han Solo',
+      role: 'Pilot',
+      location: 'Hoth',
+      me: false,
+    });
+    state = at(state, {
+      type: 'editPerson',
+      id: 'u2',
+      patch: { location: '' },
+    }).state;
+    expect(state.people.u2?.location).toBe('');
+  });
+
+  it('reads a person saved before locations with none', () => {
+    const person = PersonSchema.parse({ id: 'u9', name: 'Wedge', role: '' });
+    expect(person.location).toBeUndefined();
+    expect(
+      OpSchema.safeParse({
+        type: 'editPerson',
+        id: 'u9',
+        patch: { location: 'x'.repeat(LIMITS.nameMax + 1) },
+      }).success,
+    ).toBe(false);
   });
 
   it('setBlocked logs who it waits on, and unblocking', () => {
