@@ -51,6 +51,11 @@ changes the format says so here under **Export format**.
   with updated pinned downloads and integrity hashes.
 - Pin the build tools' `cross-spawn` to a patched release (critical
   advisory GHSA-ghv9-86vm-4v8m).
+- Pin the build tools' `semver` to a patched release (moderate
+  advisory GHSA-rfgr-cjwv-66j6).
+- A connected app's change no longer reports the activity line of
+  another change made in the same millisecond. Each op now gets a later
+  time than the one before it.
 - Editing a saved note now guards against leaving with unsaved changes.
   A link, Back, Forward, Leave or closing a panel asks "Save changes to
   this note?" (Discard or Save note), then goes on. Before, only a new

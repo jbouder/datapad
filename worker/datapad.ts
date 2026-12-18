@@ -252,6 +252,12 @@ export class DatapadObject extends DurableObject<Bindings> {
   private opIds: string[] = [];
   private seenOps = new Set<string>();
   /** Recent op times per socket, for the flood limit. */
+  /**
+   * The last op's time, in ms. Each op gets a later one, even two in the
+   * same millisecond (workerd's clock stands still between I/O), so
+   * `apply()` reads back only the activity lines its own op wrote.
+   */
+  private lastOpAt = 0;
   private readonly recent = new Map<WebSocket, number[]>();
   /**
    * Recent MCP tool-call times per grant (keyed by a hash of the grant,
@@ -1547,7 +1553,8 @@ export class DatapadObject extends DurableObject<Bindings> {
   private run(space: string, opId: string, op: Op): RunOutcome {
     const data = this.space(space);
     if (this.seenOps.has(opId)) return { kind: 'replay' };
-    const at = new Date().toISOString();
+    this.lastOpAt = Math.max(Date.now(), this.lastOpAt + 1);
+    const at = new Date(this.lastOpAt).toISOString();
     let result: ReturnType<typeof reduce>;
     try {
       result = reduce(data.state, op, at);
