@@ -476,6 +476,7 @@ describe('the read tools', () => {
         name: 'Han Solo',
         role: expect.any(String),
         location: expect.any(String),
+        notes: expect.any(String),
         me: false,
       });
       expect(lane(han.lanes)).toEqual({

@@ -46,6 +46,7 @@ import {
   streamItemOut,
   TodayArg,
   taskOut,
+  text,
 } from './read';
 
 /**
@@ -318,6 +319,7 @@ export const getRoom = defineTool({
         name: person.name,
         role: person.role,
         location: person.location ?? '',
+        notes: text(state, person.notes ?? ''),
         me: person.me,
       },
       stateLine: personStateLine(person, projects.length, open).join(' · '),

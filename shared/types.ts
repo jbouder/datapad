@@ -364,6 +364,11 @@ export interface Person {
    * `''` when unset (people saved before it have none).
    */
   location?: string;
+  /**
+   * A standing note about them: background, preferences, context.
+   * Markdown with `@{personId}` mentions; absent or `''` when unset.
+   */
+  notes?: string;
   /** At most one person is `me`; it enables the "Mine" filter. */
   me: boolean;
 }

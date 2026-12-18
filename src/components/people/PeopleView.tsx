@@ -9,6 +9,7 @@ import { findText } from '#shared/pages';
 import { findPeople } from '#shared/people';
 import { meId, peopleStats, statsFor } from '#shared/select';
 import { type Person, settingsOf } from '#shared/types';
+import { EditButton } from '@/components/EditButton';
 import { Initials } from '@/components/Initials';
 import { FindField } from '@/components/inputs/FindField';
 import { CardGrid } from '@/components/layouts/CardGrid';
@@ -104,8 +105,9 @@ interface Editing {
 
 /**
  * People, as a List (everyone by name), Cards (one card per person with
- * their counts) or a Table (every detail, one column each). Each opens the person's room (`/people/:id`, #329). Add
- * goes through the person panel; Edit and Remove are in the room.
+ * their counts) or a Table (every detail, one column each). Each opens
+ * the person's room (`/people/:id`, #329); Edit on each opens the person
+ * panel in place, as Add does. Remove is in the panel and the room.
  */
 export function PeopleView() {
   const { state } = useDatapad();
@@ -133,6 +135,8 @@ export function PeopleView() {
   }
 
   const editPerson = editing?.id ? state.people[editing.id] : undefined;
+  const edit = (id: string | null) =>
+    setEditing({ key: Date.now(), id, open: true });
 
   return (
     <>
@@ -142,10 +146,7 @@ export function PeopleView() {
           use the “Mine” filters.
         </p>
         <ViewSwitcher views={PEOPLE_VIEWS} value={view} onChange={setView} />
-        <Button
-          className="press h-11 desk:h-8"
-          onClick={() => setEditing({ key: Date.now(), id: null, open: true })}
-        >
+        <Button className="press h-11 desk:h-8" onClick={() => edit(null)}>
           <PlusIcon />
           Add person
         </Button>
@@ -164,7 +165,7 @@ export function PeopleView() {
           find={
             <FindField
               value={q}
-              placeholder="Name, role, location or org"
+              placeholder="Name, role, location, notes or org"
               onChange={(text) =>
                 change({ q: text || null }, { replace: true })
               }
@@ -180,17 +181,17 @@ export function PeopleView() {
               <ListEmpty state={listFilters}>No people yet.</ListEmpty>
             </div>
           ) : view === 'table' ? (
-            <PeopleTable people={people} />
+            <PeopleTable people={people} onEdit={(p) => edit(p.id)} />
           ) : view === 'list' ? (
             <ul
               aria-label="People"
               className="flex flex-col self-start border-t"
             >
               {people.map((p) => (
-                <li key={p.id} className="border-b">
+                <li key={p.id} className="flex items-center border-b pr-1">
                   <a
                     {...linkProps({ name: 'person', id: p.id })}
-                    className="press row flex items-center gap-2 px-2 text-sm outline-ring/50 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2"
+                    className="press row flex min-w-0 flex-1 items-center gap-2 px-2 text-sm outline-ring/50 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2"
                   >
                     <span className="flex min-w-0 flex-1 flex-col py-1">
                       <span className="flex items-center gap-2">
@@ -207,6 +208,7 @@ export function PeopleView() {
                       {statsFor(stats, p.id).open.length} open
                     </span>
                   </a>
+                  <EditButton name={p.name} onClick={() => edit(p.id)} />
                 </li>
               ))}
             </ul>
@@ -218,27 +220,34 @@ export function PeopleView() {
               renderCard={(p) => {
                 const s = statsFor(stats, p.id);
                 return (
-                  <a
-                    {...linkProps({ name: 'person', id: p.id })}
-                    className="press flex min-h-24 items-start gap-3 border bg-card p-3 text-card-foreground outline-ring/50 hover:bg-accent/40 focus-visible:outline-2"
-                  >
-                    <Initials person={p} className="size-10 text-xs" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate font-medium">{p.name}</span>
-                        {p.me && <YouTag />}
-                      </span>
-                      {details(p) && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {details(p)}
+                  <div className="relative">
+                    <a
+                      {...linkProps({ name: 'person', id: p.id })}
+                      className="press flex min-h-24 items-start gap-3 border bg-card p-3 pr-14 text-card-foreground outline-ring/50 hover:bg-accent/40 focus-visible:outline-2 desk:pr-11"
+                    >
+                      <Initials person={p} className="size-10 text-xs" />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate font-medium">{p.name}</span>
+                          {p.me && <YouTag />}
                         </span>
-                      )}
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {count(s.projects.length, 'project', 'projects')} ·{' '}
-                        {count(s.open.length, 'open task', 'open tasks')}
+                        {details(p) && (
+                          <span className="truncate text-xs text-muted-foreground">
+                            {details(p)}
+                          </span>
+                        )}
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                          {count(s.projects.length, 'project', 'projects')} ·{' '}
+                          {count(s.open.length, 'open task', 'open tasks')}
+                        </span>
                       </span>
-                    </span>
-                  </a>
+                    </a>
+                    <EditButton
+                      name={p.name}
+                      onClick={() => edit(p.id)}
+                      className="absolute top-1 right-1"
+                    />
+                  </div>
                 );
               }}
             />

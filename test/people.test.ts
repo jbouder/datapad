@@ -54,7 +54,7 @@ describe('planInlineAdd', () => {
 describe('findPeople', () => {
   const list = [
     { id: 'a', name: 'Leia Organa', role: 'Director', location: 'Alderaan' },
-    { id: 'b', name: 'Han Solo', role: 'Pilot' },
+    { id: 'b', name: 'Han Solo', role: 'Pilot', notes: 'Prefers *mornings*' },
     { id: 'c', name: 'Lando Calrissian', role: '' },
   ];
   const orgs = {
@@ -71,8 +71,9 @@ describe('findPeople', () => {
     expect(ids('LEIA')).toEqual(['a']);
     expect(ids('pilot')).toEqual(['b']);
   });
-  it('matches the location', () => {
+  it('matches the location and the notes', () => {
     expect(ids('alderaan')).toEqual(['a']);
+    expect(ids('mornings')).toEqual(['b']);
   });
   it('matches the orgs that list them as a contact', () => {
     expect(ids('cloud')).toEqual(['c']);

@@ -1987,7 +1987,14 @@ describe('people', () => {
       patch: { me: true },
     }).state;
     expect(Object.values(state.people).filter((p) => p.me)).toEqual([
-      { id: 'u3', name: 'Chewbacca', role: '', location: '', me: true },
+      {
+        id: 'u3',
+        name: 'Chewbacca',
+        role: '',
+        location: '',
+        notes: '',
+        me: true,
+      },
     ]);
     state = at(state, {
       type: 'addPerson',
@@ -2022,6 +2029,7 @@ describe('people', () => {
       name: 'Han Solo',
       role: 'Pilot',
       location: 'Hoth',
+      notes: '',
       me: false,
     });
     state = at(state, {
@@ -2032,9 +2040,33 @@ describe('people', () => {
     expect(state.people.u2?.location).toBe('');
   });
 
+  it('adds a person with notes and edits them, mentions as tokens', () => {
+    let state = at(base(), {
+      type: 'addPerson',
+      id: 'u2',
+      name: 'Han Solo',
+      notes: 'Owes @{u1} a ship',
+    }).state;
+    expect(state.people.u2?.notes).toBe('Owes @{u1} a ship');
+    state = at(state, {
+      type: 'editPerson',
+      id: 'u2',
+      patch: { notes: '' },
+    }).state;
+    expect(state.people.u2?.notes).toBe('');
+    expect(
+      OpSchema.safeParse({
+        type: 'editPerson',
+        id: 'u2',
+        patch: { notes: 'x'.repeat(LIMITS.bodyMax + 1) },
+      }).success,
+    ).toBe(false);
+  });
+
   it('reads a person saved before locations with none', () => {
     const person = PersonSchema.parse({ id: 'u9', name: 'Wedge', role: '' });
     expect(person.location).toBeUndefined();
+    expect(person.notes).toBeUndefined();
     expect(
       OpSchema.safeParse({
         type: 'editPerson',
