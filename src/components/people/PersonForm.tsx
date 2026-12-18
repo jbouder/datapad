@@ -22,7 +22,7 @@ export function removeQuestion(name: string, assigned: number): string {
 }
 
 /**
- * Add a person, or edit one: name, role, "This is me" (at most one person;
+ * Add a person, or edit one: name, role, location, "This is me" (at most one person;
  * ticking it here moves it). Remove confirms and says what happens to
  * their mentions and assignments.
  */
@@ -47,6 +47,7 @@ export function PersonForm({
   const [initial] = useState(() => ({
     name: person?.name ?? '',
     role: person?.role ?? '',
+    location: person?.location ?? '',
     me: person?.me ?? false,
   }));
   const [values, setValues] = useState(initial);
@@ -72,8 +73,9 @@ export function PersonForm({
       return;
     }
     const role = values.role.trim();
+    const location = values.location.trim();
     if (!person) {
-      const id = actions.addPerson({ name, role, me: values.me });
+      const id = actions.addPerson({ name, role, location, me: values.me });
       if (!id) return;
       show(`Added ${name}`);
       onAdded?.(id);
@@ -81,8 +83,8 @@ export function PersonForm({
       return;
     }
     const patch = Object.fromEntries(
-      Object.entries({ name, role, me: values.me }).filter(
-        ([k, v]) => v !== person[k as keyof Person],
+      Object.entries({ name, role, location, me: values.me }).filter(
+        ([k, v]) => v !== (person[k as keyof Person] ?? ''),
       ),
     );
     if (Object.keys(patch).length) {
@@ -174,6 +176,18 @@ export function PersonForm({
           autoComplete="off"
           className="h-11 text-base desk:h-8 desk:text-xs"
           onChange={(e) => setValues((v) => ({ ...v, role: e.target.value }))}
+        />
+      </Field>
+      <Field label="Location">
+        <Input
+          value={values.location}
+          maxLength={LIMITS.nameMax}
+          autoComplete="off"
+          placeholder="City, timezone or office"
+          className="h-11 text-base desk:h-8 desk:text-xs"
+          onChange={(e) =>
+            setValues((v) => ({ ...v, location: e.target.value }))
+          }
         />
       </Field>
       <label

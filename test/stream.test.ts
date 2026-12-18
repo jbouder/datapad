@@ -393,5 +393,11 @@ describe('a person’s room', () => {
       'Nothing open',
     ]);
     expect(personStateLine({ role: '' }, 0, 1)[0]).toBe('No projects');
+    expect(
+      personStateLine({ role: 'Captain', location: ' Hoth ' }, 1, 0),
+    ).toEqual(['Captain', 'Hoth', '1 project', 'Nothing open']);
+    expect(personStateLine({ role: '', location: 'Bespin' }, 0, 0)[0]).toBe(
+      'Bespin',
+    );
   });
 });

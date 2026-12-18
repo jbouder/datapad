@@ -359,6 +359,11 @@ export interface Person {
   /** Mention matching is by name. */
   name: string;
   role: string;
+  /**
+   * Where they are: a city, a timezone, an office. Free text; absent or
+   * `''` when unset (people saved before it have none).
+   */
+  location?: string;
   /** At most one person is `me`; it enables the "Mine" filter. */
   me: boolean;
 }

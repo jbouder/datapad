@@ -10,7 +10,7 @@ export const listPeople = defineTool({
   name: 'list_people',
   title: 'List people',
   description:
-    'Everyone in People, by name: role, whether they are you, the projects they are a member of, their open tasks (outside the archive) and the open tasks waiting on them.',
+    'Everyone in People, by name: role, location, whether they are you, the projects they are a member of, their open tasks (outside the archive) and the open tasks waiting on them.',
   scope: 'read',
   input: z.object({ space: SpaceArg }),
   annotations: READ_ONLY,
@@ -29,6 +29,7 @@ export const listPeople = defineTool({
             id: p.id,
             name: p.name,
             role: p.role,
+            location: p.location ?? '',
             me: p.me,
             projects: s.projects.map((x) => ({
               id: x.id,

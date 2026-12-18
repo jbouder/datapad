@@ -165,7 +165,7 @@ export const searchIndex = lastCall(
           kind: 'person',
           id: p.id,
           title: p.name,
-          body: p.role,
+          body: [p.role, p.location].filter(Boolean).join(' · '),
           projectId: null,
           archived: false,
           updatedAt: '',

@@ -350,6 +350,7 @@ export const PersonSchema = z.object({
   id,
   name: z.string().min(1).max(LIMITS.nameMax),
   role: text(LIMITS.nameMax).default(''),
+  location: text(LIMITS.nameMax).optional(),
   me: z.boolean().default(false),
 }) satisfies z.ZodType<Person, unknown>;
 
@@ -991,6 +992,7 @@ const boardIds = z
 const personFields = {
   name: required(LIMITS.nameMax),
   role: z.string().trim().max(LIMITS.nameMax),
+  location: z.string().trim().max(LIMITS.nameMax),
   me: z.boolean(),
 };
 
@@ -1449,6 +1451,7 @@ const BaseOpSchema = z.discriminatedUnion('type', [
     id,
     name: personFields.name,
     role: personFields.role.optional(),
+    location: personFields.location.optional(),
     me: personFields.me.optional(),
   }),
   z.object({ type: z.literal('editPerson'), id, patch: patch(personFields) }),

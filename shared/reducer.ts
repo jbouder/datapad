@@ -1224,6 +1224,7 @@ function apply(d: Draft, op: Op, now: string) {
         id: op.id,
         name: op.name,
         role: op.role ?? '',
+        location: op.location ?? '',
         me,
       });
       if (me) onlyMe(d, op.id);

@@ -17,7 +17,7 @@ import {
  * The person room (#335): the header with its state line and actions,
  * their projects to narrow it to, the Next meeting card, the lanes (You
  * owe, They owe you, To discuss) and the stream. In the seed Leia is
- * you; Han Solo (Captain) is on Echo Base relocation (Rebel Alliance)
+ * you; Han Solo (Captain, Corellia) is on Echo Base relocation (Rebel Alliance)
  * and the Falcon hyperdrive refit (Corellian Engineering). Leia's shield
  * generator mentions him (You owe), the motivator is his (They owe you).
  * The test adds a 1:1 on the Falcon two days out, with an open topic.
@@ -106,7 +106,7 @@ test('the room: header, state line, projects, lanes, Next meeting, stream', asyn
     'Corellian Engineering · Rebel Alliance',
   );
   await expect(page.locator('[data-state-line]')).toHaveText(
-    'Captain · 2 projects · 2 open',
+    'Captain · Corellia · 2 projects · 2 open',
   );
   await expect(projects(page).getByRole('link')).toHaveText([
     'Echo Base relocation',

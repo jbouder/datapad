@@ -229,12 +229,14 @@
       "id": "u-leia",
       "name": "Leia Organa",
       "role": "General",
+      "location": "Hoth",
       "me": true
     },
     "u-han": {
       "id": "u-han",
       "name": "Han Solo",
       "role": "Captain",
+      "location": "Corellia",
       "me": false
     },
     "u-chewie": {
@@ -247,6 +249,7 @@
       "id": "u-mon",
       "name": "Mon Mothma",
       "role": "Chancellor",
+      "location": "Chandrila",
       "me": false
     }
   },

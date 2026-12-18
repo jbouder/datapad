@@ -36,6 +36,14 @@ changes the format says so here under **Export format**.
   you show it again.
 - Double-click a note's text to edit it, in a room, in meeting mode,
   in Scratch and in a pinned note.
+- People have a location: a city, a timezone or an office. Set it in
+  the person's panel. It shows beside their role in People, in their
+  room's header and in search, and Find matches it. MCP's
+  `list_people` and `get_room` return it.
+- People in Settings has a Table layout with every detail in its own
+  column: name, role, location, orgs, projects, open tasks and what
+  waits on them. Each column sorts. On phones each person is a row with
+  the same details.
 
 ### Fixed
 
@@ -47,6 +55,11 @@ changes the format says so here under **Export format**.
   A link, Back, Forward, Leave or closing a panel asks "Save changes to
   this note?" (Discard or Save note), then goes on. Before, only a new
   note asked.
+
+### Export format
+
+- A person may carry `location` (text, up to the name limit). Absent
+  reads as no location, so older files import unchanged.
 
 ## [2.1.0] — 2026-11-18
 

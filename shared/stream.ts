@@ -423,16 +423,17 @@ export function personOrgs(projects: readonly Project[]): string[] {
 }
 
 /**
- * A person's room's state line, as its parts: their role (when set),
- * how many projects they are on and how many loops are open.
+ * A person's room's state line, as its parts: their role and location
+ * (each when set), how many projects they are on and how many loops are open.
  */
 export function personStateLine(
-  person: Pick<Person, 'role'>,
+  person: Pick<Person, 'role' | 'location'>,
   projects: number,
   open: number,
 ): string[] {
   const parts: string[] = [];
   if (person.role.trim()) parts.push(person.role.trim());
+  if (person.location?.trim()) parts.push(person.location.trim());
   parts.push(
     projects === 0
       ? 'No projects'
