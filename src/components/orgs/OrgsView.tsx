@@ -11,6 +11,7 @@ import { byWhen } from '#shared/meetings';
 import { findOrgs, organizePlan, orgProjects, unorganized } from '#shared/orgs';
 import { findText } from '#shared/pages';
 import { healthOf, type Org, settingsOf } from '#shared/types';
+import { EditButton } from '@/components/EditButton';
 import { ExternalLink } from '@/components/ExternalLink';
 import { Field } from '@/components/Field';
 import { Initials } from '@/components/Initials';
@@ -58,7 +59,7 @@ export function OrgsView({ selected }: { selected?: string }) {
           <p className="text-state">That org no longer exists.</p>
         )
       ) : (
-        <OrgList onAdd={() => edit()} />
+        <OrgList onAdd={() => edit()} onEdit={edit} />
       )}
       {form && (
         <OrgForm
@@ -107,7 +108,13 @@ function OrganizeCallout() {
   );
 }
 
-function OrgList({ onAdd }: { onAdd: () => void }) {
+function OrgList({
+  onAdd,
+  onEdit,
+}: {
+  onAdd: () => void;
+  onEdit: (org: Org) => void;
+}) {
   const { state, actions } = useDatapad();
   const { show } = useToast();
   const defaultOrg = state ? settingsOf(state).defaultOrg : '';
@@ -205,6 +212,7 @@ function OrgList({ onAdd }: { onAdd: () => void }) {
                 <span className="w-20 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                   {n === 1 ? '1 project' : `${n} projects`}
                 </span>
+                <EditButton name={o.name} onClick={() => onEdit(o)} />
               </li>
             );
           })}

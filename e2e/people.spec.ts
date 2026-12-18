@@ -255,6 +255,8 @@ test('a location on a person, Find by it, and the Table of every detail', async 
       /Projects/,
       /Open/,
       /Waiting on them/,
+      /Notes/,
+      '',
     ]);
     const han = table.getByRole('row').filter({ hasText: 'Han Solo' });
     await expect(han).toContainText('Captain');
@@ -271,4 +273,72 @@ test('a location on a person, Find by it, and the Table of every detail', async 
   // The layout is remembered after navigating.
   await page.goto('/settings/people');
   await expect(page.getByRole('radio', { name: 'Table' })).toBeChecked();
+});
+
+test('notes on a person, and Edit from People and Orgs without leaving the list', async ({
+  page,
+  request,
+}) => {
+  await request.post('/api/import', { data: SEED });
+
+  // Han's notes show in his room.
+  await openLive(page, '/people/u-han');
+  await expect(
+    page.getByRole('region', { name: 'Notes on Han Solo' }),
+  ).toContainText('Prefers short updates');
+
+  // Edit from the list opens the panel in place; the notes save.
+  await page.goto('/settings/people');
+  await people(page).getByRole('button', { name: 'Edit Chewbacca' }).click();
+  const panel = page.getByRole('dialog', { name: 'Edit Chewbacca' });
+  await expect(page).toHaveURL(/\/settings\/people$/);
+  await fillNote(
+    panel.getByRole('textbox', { name: 'Notes' }),
+    'Speaks Shyriiwook. Ask @Han Solo to translate',
+  );
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/\/settings\/people$/);
+  await expectSaved(page);
+  const data = await (await request.get('/api/export.json')).json();
+  expect(data.people['u-chewie'].notes).toBe(
+    'Speaks Shyriiwook. Ask @{u-han} to translate',
+  );
+
+  // Find reads the notes; the Table shows them, with Edit on each row.
+  await page.getByRole('searchbox', { name: 'Find' }).fill('shyriiwook');
+  await expect(people(page).getByRole('link')).toHaveCount(1);
+  await page.getByRole('searchbox', { name: 'Find' }).fill('');
+  await page.locator('label', { hasText: 'Table' }).click();
+  await expect(page).toHaveURL(/view=table/);
+  if (!isMobile(page)) {
+    await expect(
+      page
+        .getByRole('table', { name: 'People' })
+        .getByRole('row')
+        .filter({ hasText: 'Chewbacca' }),
+    ).toContainText('Speaks Shyriiwook. Ask @Han Solo to translate');
+  }
+  await page
+    .getByRole('button', { name: 'Edit Han Solo' })
+    .filter({ visible: true })
+    .click();
+  await expect(
+    page.getByRole('dialog', { name: 'Edit Han Solo' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  // Orgs: Edit on the row opens the org panel in place.
+  await page.goto('/settings/orgs');
+  await page.getByRole('button', { name: 'Organize orgs' }).click();
+  await page
+    .getByRole('list', { name: 'Orgs' })
+    .getByRole('button', { name: /^Edit / })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Org' })).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/orgs$/);
 });

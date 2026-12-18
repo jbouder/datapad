@@ -24,6 +24,7 @@ import { localTime, nextMeeting } from '#shared/today';
 import { type Snapshot, settingsOf } from '#shared/types';
 import { CaptureLine } from '@/components/capture/CaptureLine';
 import { DetailActions, type MenuAction } from '@/components/DetailActions';
+import { Markdown } from '@/components/Markdown';
 import { useMeetingForm } from '@/components/meetings/MeetingFormProvider';
 import { useNotes } from '@/components/notes/NotesProvider';
 import { PinButton } from '@/components/PinButton';
@@ -236,11 +237,22 @@ export function PersonRoom({ id }: { id: string }) {
           projectName ? [...stateLine, `Narrowed to ${projectName}`] : stateLine
         }
         summary={
-          <SummaryCard
-            target={summaryTarget}
-            footnote="Written on this device by a small model from what this room shows. Check it before you rely on it."
-            className="mt-2"
-          />
+          <>
+            {person.notes?.trim() && (
+              <section
+                aria-label={`Notes on ${person.name}`}
+                data-person-notes
+                className="mt-2 max-w-prose border-l-2 pl-3 text-sm"
+              >
+                <Markdown text={person.notes} people={state.people} />
+              </section>
+            )}
+            <SummaryCard
+              target={summaryTarget}
+              footnote="Written on this device by a small model from what this room shows. Check it before you rely on it."
+              className="mt-2"
+            />
+          </>
         }
         actions={
           <>

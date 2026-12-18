@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { LIMITS } from '#shared/limits';
+import { namesToTokens, tokensToNames } from '#shared/mentions';
 import type { Person } from '#shared/types';
 import { Field } from '@/components/Field';
+import { NoteComposer } from '@/components/NoteComposer';
 import { SidePanel, SidePanelCancel, useDirty } from '@/components/SidePanel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,7 +24,7 @@ export function removeQuestion(name: string, assigned: number): string {
 }
 
 /**
- * Add a person, or edit one: name, role, location, "This is me" (at most one person;
+ * Add a person, or edit one: name, role, location, notes, "This is me" (at most one person;
  * ticking it here moves it). Remove confirms and says what happens to
  * their mentions and assignments.
  */
@@ -44,10 +46,12 @@ export function PersonForm({
 }) {
   const { state, actions } = useDatapad();
   const { show } = useToast();
+  const people = state?.people ?? {};
   const [initial] = useState(() => ({
     name: person?.name ?? '',
     role: person?.role ?? '',
     location: person?.location ?? '',
+    notes: person ? tokensToNames(person.notes ?? '', state?.people ?? {}) : '',
     me: person?.me ?? false,
   }));
   const [values, setValues] = useState(initial);
@@ -74,8 +78,15 @@ export function PersonForm({
     }
     const role = values.role.trim();
     const location = values.location.trim();
+    const notes = namesToTokens(values.notes.trim(), people);
     if (!person) {
-      const id = actions.addPerson({ name, role, location, me: values.me });
+      const id = actions.addPerson({
+        name,
+        role,
+        location,
+        notes,
+        me: values.me,
+      });
       if (!id) return;
       show(`Added ${name}`);
       onAdded?.(id);
@@ -83,7 +94,7 @@ export function PersonForm({
       return;
     }
     const patch = Object.fromEntries(
-      Object.entries({ name, role, location, me: values.me }).filter(
+      Object.entries({ name, role, location, notes, me: values.me }).filter(
         ([k, v]) => v !== (person[k as keyof Person] ?? ''),
       ),
     );
@@ -188,6 +199,17 @@ export function PersonForm({
           onChange={(e) =>
             setValues((v) => ({ ...v, location: e.target.value }))
           }
+        />
+      </Field>
+      <Field
+        label="Notes"
+        hint="Background, preferences, context. Markdown; @ to mention"
+      >
+        <NoteComposer
+          value={values.notes}
+          onChange={(notes) => setValues((v) => ({ ...v, notes }))}
+          people={people}
+          rows={4}
         />
       </Field>
       <label

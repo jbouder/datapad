@@ -44,6 +44,13 @@ changes the format says so here under **Export format**.
   column: name, role, location, orgs, projects, open tasks and what
   waits on them. Each column sorts. On phones each person is a row with
   the same details.
+- People have notes: one standing note each for background,
+  preferences and context, with `@` mentions. Write it in the person's
+  panel. It shows at the top of their room and in People's Table, and
+  Find matches it. MCP's `list_people` and `get_room` return it.
+- Edit a person or an org straight from its list. Each row in People
+  (List, Cards and Table) and in Orgs has an Edit button that opens the
+  panel in place, without going to the room or the org's page first.
 
 ### Fixed
 
@@ -65,6 +72,8 @@ changes the format says so here under **Export format**.
 
 - A person may carry `location` (text, up to the name limit). Absent
   reads as no location, so older files import unchanged.
+- A person may carry `notes` (Markdown with `@{personId}` mentions, up
+  to the body limit). Absent reads as no notes.
 
 ## [2.1.0] — 2026-11-18
 

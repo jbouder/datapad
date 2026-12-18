@@ -44,12 +44,12 @@ export function planInlineAdd<T extends { id: string; name: string }>(
 }
 
 /**
- * People's Find (#272): the people whose name, role, location or orgs (those that
+ * People's Find (#272): the people whose name, role, location, notes or orgs (those that
  * list them as a contact) hold every word typed, ignoring case, in the
  * order given. No words, everyone.
  */
 export function findPeople<
-  T extends Pick<Person, 'id' | 'name' | 'role' | 'location'>,
+  T extends Pick<Person, 'id' | 'name' | 'role' | 'location' | 'notes'>,
 >(
   people: readonly T[],
   q: string,
@@ -68,6 +68,7 @@ export function findPeople<
       p.name,
       p.role,
       p.location ?? '',
+      p.notes ?? '',
       ...(orgNames.get(p.id) ?? []),
     ]
       .join('\n')

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { notePreview } from '#shared/notes';
 import {
   PEOPLE_TABLE_SORTS,
   type PeopleTableSort,
@@ -9,6 +10,7 @@ import {
 import { peopleStats, statsFor } from '#shared/select';
 import { personProjects } from '#shared/stream';
 import type { Person } from '#shared/types';
+import { EditButton } from '@/components/EditButton';
 import { DataTable, type TableSort } from '@/components/layouts/DataTable';
 import { YouTag } from '@/components/people/YouTag';
 import { useDatapad } from '@/hooks/useDatapad';
@@ -22,11 +24,18 @@ const dash = <span className="text-muted-foreground">–</span>;
 /**
  * People as a table, every detail in its own column: name, role,
  * location, orgs, projects (as their room lists them), open tasks
- * assigned to them and open tasks blocked on them. Each
- * column sorts; a second click reverses it. On phones each person is a
- * row with the same details stacked.
+ * assigned to them, open tasks blocked on them and their notes' first
+ * lines. Edit on each row opens the person panel. Each column sorts; a
+ * second click reverses it. On phones each person is a row with the
+ * same details stacked.
  */
-export function PeopleTable({ people }: { people: Person[] }) {
+export function PeopleTable({
+  people,
+  onEdit,
+}: {
+  people: Person[];
+  onEdit: (person: Person) => void;
+}) {
   const { state } = useDatapad();
   const [sort, setSort] = useState<TableSort>({ column: 'name', dir: 'asc' });
 
@@ -43,6 +52,8 @@ export function PeopleTable({ people }: { people: Person[] }) {
   }, [state, people, sort]);
 
   type Row = PersonRow<Person>;
+  const notes = (p: Person) =>
+    state ? notePreview(p.notes ?? '', state.people).replace(/\n/g, ' ') : '';
   const text = (s: string) =>
     s ? <span className="text-muted-foreground">{s}</span> : dash;
   const num = (n: number) => (
@@ -118,6 +129,27 @@ export function PeopleTable({ people }: { people: Person[] }) {
           className: 'text-right',
           cell: (r) => num(r.waiting),
         },
+        {
+          id: 'notes',
+          header: 'Notes',
+          className: 'max-w-64',
+          cell: (r) => {
+            const n = notes(r.person);
+            return n ? (
+              <span className="line-clamp-2 text-muted-foreground">{n}</span>
+            ) : (
+              dash
+            );
+          },
+        },
+        {
+          id: 'edit',
+          header: '',
+          className: 'w-10 text-right',
+          cell: (r) => (
+            <EditButton name={r.person.name} onClick={() => onEdit(r.person)} />
+          ),
+        },
       ]}
       mobileRow={(r) => {
         const line = [
@@ -126,30 +158,42 @@ export function PeopleTable({ people }: { people: Person[] }) {
           r.orgs.join(', '),
         ].filter(Boolean);
         return (
-          <a
-            {...linkProps({ name: 'person', id: r.person.id })}
-            className="row flex flex-col gap-0.5 border-b px-1 py-2 text-sm"
-          >
-            <span className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate font-medium">
-                {r.person.name}
+          <div className="flex items-start border-b">
+            <a
+              {...linkProps({ name: 'person', id: r.person.id })}
+              className="row flex min-w-0 flex-1 flex-col gap-0.5 px-1 py-2 text-sm"
+            >
+              <span className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {r.person.name}
+                </span>
+                {r.person.me && <YouTag />}
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {r.open} open · {r.waiting} waiting
+                </span>
               </span>
-              {r.person.me && <YouTag />}
-              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {r.open} open · {r.waiting} waiting
-              </span>
-            </span>
-            {line.length > 0 && (
-              <span className="truncate text-xs text-muted-foreground">
-                {line.join(' · ')}
-              </span>
-            )}
-            {r.projects.length > 0 && (
-              <span className="truncate text-xs text-muted-foreground">
-                {r.projects.join(', ')}
-              </span>
-            )}
-          </a>
+              {line.length > 0 && (
+                <span className="truncate text-xs text-muted-foreground">
+                  {line.join(' · ')}
+                </span>
+              )}
+              {r.projects.length > 0 && (
+                <span className="truncate text-xs text-muted-foreground">
+                  {r.projects.join(', ')}
+                </span>
+              )}
+              {notes(r.person) && (
+                <span className="line-clamp-2 text-xs text-muted-foreground">
+                  {notes(r.person)}
+                </span>
+              )}
+            </a>
+            <EditButton
+              name={r.person.name}
+              onClick={() => onEdit(r.person)}
+              className="mt-1"
+            />
+          </div>
         );
       }}
     />
