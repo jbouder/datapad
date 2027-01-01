@@ -56,12 +56,7 @@ export function logError(id: string, path: string, error: unknown): void {
  * says what changed. Never the email, a token or a confirmation.
  */
 export type SecurityEvent =
-  | 'grant'
-  | 'revoke'
-  | 'erase'
-  | 'deleteSpace'
-  | 'import'
-  | 'restore';
+  'grant' | 'revoke' | 'erase' | 'deleteSpace' | 'import' | 'restore';
 
 /** What a security line may carry besides the event: ids and counts only. */
 export interface SecurityFields {

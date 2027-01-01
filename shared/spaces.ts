@@ -20,8 +20,7 @@ import {
 const key = (name: string) => name.trim().toLowerCase();
 
 export type SpaceNameCheck =
-  | { ok: true; name: string }
-  | { ok: false; reason: string };
+  { ok: true; name: string } | { ok: false; reason: string };
 
 /**
  * Whether `name` can name a space among `existing`: trimmed, not empty,

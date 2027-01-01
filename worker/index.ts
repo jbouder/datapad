@@ -577,8 +577,7 @@ function isCrossSite(request: Request): boolean {
 }
 
 type JsonBody =
-  | { ok: true; value: unknown }
-  | { ok: false; status: number; error: string };
+  { ok: true; value: unknown } | { ok: false; status: number; error: string };
 
 /** The body as JSON, refused when larger than `max` (an import's limit). */
 async function readJson(

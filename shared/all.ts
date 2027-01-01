@@ -171,13 +171,7 @@ export function allLayout(
 
 /** The filters, each a query key; Find, the kinds and the sort are not. */
 export type AllFilterKey =
-  | 'room'
-  | 'person'
-  | 'status'
-  | 'due'
-  | 'tag'
-  | 'decide'
-  | 'waiting';
+  'room' | 'person' | 'status' | 'due' | 'tag' | 'decide' | 'waiting';
 
 /** The kinds each filter fits. A person fits Room as a project's member. */
 const FITS: Record<AllFilterKey, readonly AllKind[]> = {
