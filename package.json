@@ -27,7 +27,7 @@
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@cloudflare/workers-oauth-provider": "^1.4.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/oxanium": "^5.3.0",
     "@mlc-ai/web-llm": "^0.2.89",
     "@phosphor-icons/react": "^2.1.10",
