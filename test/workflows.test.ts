@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { deployProblems, stripJsonc } from '../scripts/deploy-config';
-import wrangler from '../wrangler.jsonc?raw';
+import config from '../cloudflare.config';
+import {
+  DEPLOY_MODES,
+  deployProblems,
+  type WorkerEnv,
+} from '../scripts/deploy-config';
 
 /*
  * Every action the workflows use is pinned to a full commit SHA. A tag such
@@ -149,6 +153,11 @@ describe('workflows', () => {
   });
 });
 
+/** The Worker as cloudflare.config.ts configures it in a mode. */
+function worker(mode: string | undefined) {
+  return config({ mode, isPreview: false }).worker;
+}
+
 describe('the deploy (#232)', () => {
   const deploy = WORKFLOWS['../.github/workflows/deploy.yml'] ?? '';
 
@@ -156,125 +165,105 @@ describe('the deploy (#232)', () => {
     const check = deploy.indexOf('run: bun scripts/check-deploy.ts');
     expect(check).toBeGreaterThan(0);
     expect(check).toBeLessThan(deploy.indexOf('run: bun run build'));
-    expect(check).toBeLessThan(deploy.indexOf('cloudflare/wrangler-action'));
+    expect(check).toBeLessThan(deploy.indexOf('run: bunx cf deploy'));
   });
 
-  it('passes the wrangler.jsonc in this repository', () => {
-    expect(deployProblems(wrangler)).toEqual([]);
+  it('passes the cloudflare.config.ts in this repository, staging included', () => {
+    for (const mode of DEPLOY_MODES) {
+      expect(deployProblems(mode, worker(mode).env)).toEqual([]);
+    }
   });
 
   it('fails an empty ACCESS_AUD or team domain, and a DEV_ACCESS_EMAIL', () => {
-    const config = (vars: Record<string, string>) => `{
-      // A comment, and "// not one" inside a string.
-      "name": "datapad // here",
-      /* a block */
-      "vars": ${JSON.stringify(vars)},
-    }`;
-    const good = {
-      ACCESS_TEAM_DOMAIN: 'rebels.cloudflareaccess.com',
-      ACCESS_AUD: 'aud',
+    const text = (value: string) => ({ type: 'text', value });
+    const good: WorkerEnv = {
+      ACCESS_TEAM_DOMAIN: text('rebels.cloudflareaccess.com'),
+      ACCESS_AUD: text('aud'),
     };
-    expect(deployProblems(config(good))).toEqual([]);
-    expect(deployProblems(config({ ...good, ACCESS_AUD: ' ' }))).toEqual([
-      expect.stringContaining('vars.ACCESS_AUD is empty'),
+    const problems = (env: WorkerEnv) => deployProblems('staging', env);
+    expect(problems(good)).toEqual([]);
+    expect(problems({ ...good, ACCESS_AUD: text(' ') })).toEqual([
+      expect.stringContaining('staging: ACCESS_AUD is empty'),
     ]);
-    expect(deployProblems(config({ ...good, ACCESS_TEAM_DOMAIN: '' }))).toEqual(
-      [expect.stringContaining('vars.ACCESS_TEAM_DOMAIN is empty')],
-    );
-    expect(
-      deployProblems(config({ ...good, DEV_ACCESS_EMAIL: 'dev@example.com' })),
-    ).toEqual([expect.stringContaining('DEV_ACCESS_EMAIL is set')]);
-    expect(deployProblems('{ "vars": {} }')).toHaveLength(2);
-    expect(deployProblems('{ not json')).toEqual([
-      'wrangler.jsonc is not valid JSONC',
+    // A secret's value is not in the config, so it cannot be vouched for.
+    expect(problems({ ...good, ACCESS_AUD: { type: 'secret' } })).toEqual([
+      expect.stringContaining('staging: ACCESS_AUD is empty'),
     ]);
+    expect(problems({ ...good, ACCESS_TEAM_DOMAIN: text('') })).toEqual([
+      expect.stringContaining('staging: ACCESS_TEAM_DOMAIN is empty'),
+    ]);
+    for (const type of ['text', 'secret']) {
+      expect(
+        problems({ ...good, DEV_ACCESS_EMAIL: { type, value: 'dev@x.test' } }),
+      ).toEqual([expect.stringContaining('DEV_ACCESS_EMAIL is set')]);
+    }
+    expect(problems({})).toHaveLength(2);
   });
 
-  it('checks every environment, staging included (#327)', () => {
-    const vars = {
-      ACCESS_TEAM_DOMAIN: 'rebels.cloudflareaccess.com',
-      ACCESS_AUD: 'aud',
-    };
-    const config = (staging: Record<string, string>) =>
-      JSON.stringify({ vars, env: { staging: { vars: staging } } });
-    expect(deployProblems(config(vars))).toEqual([]);
-    expect(deployProblems(config({ ...vars, ACCESS_AUD: '' }))).toEqual([
-      expect.stringContaining('env.staging.vars.ACCESS_AUD is empty'),
-    ]);
-    expect(
-      deployProblems(config({ ...vars, DEV_ACCESS_EMAIL: 'dev@example.com' })),
-    ).toEqual([
-      expect.stringContaining('env.staging.vars.DEV_ACCESS_EMAIL is set'),
-    ]);
-  });
-
-  it('strips JSONC without touching strings', () => {
-    expect(
-      JSON.parse(stripJsonc('{"a": "x//y", /* c */ "b": [1, 2,], // d\n}')),
-    ).toEqual({ a: 'x//y', b: [1, 2] });
+  it('keeps the dev bypass to local builds, which cannot pass as a deploy', () => {
+    for (const mode of ['development', 'e2e']) {
+      const local = worker(mode);
+      expect(local.env).toHaveProperty('DEV_ACCESS_EMAIL');
+      expect(local.name).toBe('datapad-local');
+      expect(deployProblems(mode, local.env)).not.toEqual([]);
+    }
+    // Any mode not named as local builds production's config.
+    for (const mode of [undefined, 'production', 'test', 'other']) {
+      expect(worker(mode).env).not.toHaveProperty('DEV_ACCESS_EMAIL');
+      expect(worker(mode).name).toBe('datapad');
+    }
   });
 });
 
-interface Env {
-  name?: string;
-  durable_objects?: { bindings: { name: string; class_name: string }[] };
-  r2_buckets?: { binding: string; bucket_name: string }[];
-  kv_namespaces?: { binding: string; id?: string }[];
-  ratelimits?: { name: string; namespace_id: string }[];
-  vars?: Record<string, string>;
-}
-
 describe('staging (#327)', () => {
-  const config = JSON.parse(stripJsonc(wrangler)) as Env & {
-    env?: Record<string, Env>;
-  };
-  const staging = config.env?.staging ?? {};
+  const production = worker('production');
+  const staging = worker('staging');
   const deploy = WORKFLOWS['../.github/workflows/deploy.yml'] ?? '';
 
   it('is its own Worker, so its own Durable Object namespace', () => {
+    expect(production.name).toBe('datapad');
     expect(staging.name).toBe('datapad-v2');
-    expect(staging.name).not.toBe(config.name);
-    expect(staging.durable_objects).toEqual(config.durable_objects);
+    for (const w of [production, staging]) {
+      expect(w.env.DATAPAD).toMatchObject({
+        worker: w.name,
+        exportName: 'DatapadObject',
+      });
+      expect(w.exports).toEqual({
+        DatapadObject: { type: 'durable-object', storage: 'sqlite' },
+      });
+    }
   });
 
   it('shares no bucket, KV namespace, rate limiter or Access app', () => {
-    const bucket = (e: Env) =>
-      e.r2_buckets?.find((b) => b.binding === 'BACKUPS')?.bucket_name;
-    expect(bucket(staging)).toBe('datapad-v2-backups');
-    expect(bucket(staging)).not.toBe(bucket(config));
+    expect(production.env.BACKUPS.name).toBe('datapad-backups');
+    expect(staging.env.BACKUPS.name).toBe('datapad-v2-backups');
 
-    const kv = (e: Env) =>
-      e.kv_namespaces?.find((k) => k.binding === 'OAUTH_KV');
-    expect(kv(staging)).toBeDefined();
     // No id lets the first deploy create the Worker's own namespace; an id
     // must not be production's.
-    const id = kv(staging)?.id;
-    if (id) expect(id).not.toBe(kv(config)?.id);
+    const id = staging.env.OAUTH_KV.id;
+    if (id) expect(id).not.toBe(production.env.OAUTH_KV.id);
 
-    const limit = (e: Env) =>
-      e.ratelimits?.find((r) => r.name === 'REGISTER_LIMIT')?.namespace_id;
-    expect(limit(staging)).toBeDefined();
-    expect(limit(staging)).not.toBe(limit(config));
+    expect(staging.env.REGISTER_LIMIT.namespace).not.toBe(
+      production.env.REGISTER_LIMIT.namespace,
+    );
 
-    expect(staging.vars?.ACCESS_AUD).toBeTruthy();
-    expect(staging.vars?.ACCESS_AUD).not.toBe(config.vars?.ACCESS_AUD);
-    expect(Object.keys(staging.vars ?? {}).sort()).toEqual(
-      Object.keys(config.vars ?? {}).sort(),
+    expect(staging.env.ACCESS_AUD).not.toEqual(production.env.ACCESS_AUD);
+    expect(Object.keys(staging.env).sort()).toEqual(
+      Object.keys(production.env).sort(),
     );
   });
 
   it('deploys staging from staging, and main to production', () => {
     expect(deploy).toMatch(/branches: \[main, staging\]/);
     expect(deploy).toMatch(/main\)\s+echo "environment=production"/);
-    expect(deploy).toMatch(
-      /staging\)\s+echo "environment=staging"[^;]*cloudflare_env=staging/,
-    );
+    expect(deploy).toMatch(/staging\)\s+echo "environment=staging"/);
     expect(deploy).toContain("github.ref == 'refs/heads/staging'");
     expect(deploy).toContain("head_branch == 'staging'");
     expect(deploy).not.toMatch(/refs\/heads\/v2|head_branch == 'v2'/);
     expect(deploy).toContain(
-      'CLOUDFLARE_ENV: ${{ needs.gate.outputs.cloudflare_env }}',
+      'DEPLOY_MODE: ${{ needs.gate.outputs.environment }}',
     );
+    expect(deploy).toContain('run: bun run build --mode "$DEPLOY_MODE"');
     for (const file of ['ci.yml', 'codeql.yml']) {
       expect(WORKFLOWS[`../.github/workflows/${file}`]).toMatch(
         /push:\s+branches: \[main, staging\]/,

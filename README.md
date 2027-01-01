@@ -170,7 +170,7 @@ notes, mark a task to decide and file a note. See
 
 See **[docs/self-hosting.md](docs/self-hosting.md)**. Short version: a
 Cloudflare account with Zero Trust (the free plans cover it), make the
-config in `wrangler.jsonc` yours, `bun install`, `npx wrangler login`,
+config in `cloudflare.config.ts` yours, `bun install`, `npx cf auth login`,
 create the R2 bucket, `npm run deploy`, then put Access in front and paste
 its two public values into the config. About 20 minutes. No secrets, no
 paid plan.
@@ -206,11 +206,11 @@ npm test             # type-gen + vitest in workerd (reducer, DO, Access, routes
 npm run e2e          # playwright + axe, desktop and phone: every view, keyboard, offline, a11y
 npm run check        # biome
 npm run build        # types + tsc + vite build (client + worker)
-npm run deploy       # build + wrangler deploy
+npm run deploy       # build + cf deploy
 ```
 
 Change `DEV_ACCESS_EMAIL` in `.dev.vars` to get a fresh, empty Datapad;
-local data lives in `.wrangler/state`.
+local data lives in `.cloudflare/state`.
 
 ## License
 

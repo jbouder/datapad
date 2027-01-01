@@ -47,7 +47,7 @@ jobs:
       # vitest, shadcn); not in the Worker bundle. Drop once a fix ships.
       - run: bun audit --audit-level=moderate --ignore=GHSA-fc5q-39xc-vjpf
       # No .dev.vars here: the generated Env must not depend on one.
-      - run: bunx wrangler types
+      - run: bunx cf workers types
       - run: bunx biome ci .
       # Unused files, exports and dependencies (knip.jsonc).
       - run: bunx knip
@@ -90,14 +90,12 @@ jobs:
           restore-keys: bun-container-
       - run: bun install --frozen-lockfile
       # Sign-in for the browser suite: the dev Access bypass, which the Worker
-      # honors only while wrangler.jsonc's ACCESS_AUD is empty. The suite
-      # never sees real credentials. Each test signs in as its own address.
+      # honors only while ACCESS_AUD is empty. The suite's own build
+      # (`--mode e2e`, playwright.config.ts) reads both from here; a deployed
+      # build never does. The suite never sees real credentials. Each test
+      # signs in as its own address.
       - name: Dev Access bypass for e2e
-        run: |
-          if grep -Eq '"ACCESS_AUD": *"[^"]+"' wrangler.jsonc; then
-            echo "::warning::ACCESS_AUD is set in wrangler.jsonc; e2e overrides it for the preview build only."
-          fi
-          printf 'DEV_ACCESS_EMAIL=ci@datapad.test\nACCESS_AUD=\n' > .dev.vars
+        run: printf 'DEV_ACCESS_EMAIL=ci@datapad.test\nACCESS_AUD=\n' > .dev.vars
       - run: bunx playwright test --shard=${{ matrix.shard }}/4
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

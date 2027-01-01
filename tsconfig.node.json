@@ -13,5 +13,10 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "build-info.ts"]
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "build-info.ts",
+    "cloudflare.config.ts"
+  ]
 }

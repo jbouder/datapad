@@ -56,7 +56,7 @@ export const CLIENT_REGISTRATION_TTL_S = 2 * REFRESH_TOKEN_TTL_S;
 
 /**
  * Registrations a client IP may make a minute; the `REGISTER_LIMIT`
- * binding in wrangler.jsonc holds the same number (and the period, which
+ * binding in cloudflare.config.ts holds the same number (and the period, which
  * a rate limiter only allows as 10 or 60 seconds). An MCP client
  * registers once when it is first connected, so five is generous.
  */

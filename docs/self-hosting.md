@@ -8,7 +8,7 @@ below keeps it reachable by you and nobody else. Allow about 20 minutes.
 - A Cloudflare account with Zero Trust enabled (the free plan covers up to
   50 users; you need one).
 - Node 22+, [bun](https://bun.sh), and this repository cloned.
-- `npx wrangler login` done once on your machine.
+- `npx cf auth login` done once on your machine.
 
 ## What it costs
 
@@ -22,38 +22,38 @@ needs a paid plan.
 
 ## 1. Make the config yours
 
-`wrangler.jsonc` ships with the author's own Access values. Before the
+`cloudflare.config.ts` ships with the author's own Access values. Before the
 first deploy, replace them with yours, or blank `ACCESS_AUD` until step 4:
 
-```jsonc
-"vars": {
-  "ACCESS_TEAM_DOMAIN": "",
-  "ACCESS_AUD": "",
-  "BACKUP_HOUR": "3",
-  "BACKUP_TIME_ZONE": "America/New_York",
-  "BEFORE_COPIES_MAX_DAYS": ""
-}
+```ts
+// DEPLOYMENTS.production
+accessAud: '',
+// worker.env
+ACCESS_TEAM_DOMAIN: bindings.text(''),
+BACKUP_HOUR: bindings.text('3'),
+BACKUP_TIME_ZONE: bindings.text('America/New_York'),
+BEFORE_COPIES_MAX_DAYS: bindings.text(''),
 ```
 
 Both Access values are public, so they live here and not in a secret. The
 app has no secrets at all; the only one you will create is the API token
 GitHub Actions deploys with (below). `name` is the Worker's name and
-`bucket_name` the backups bucket; change either if you like.
+`bucket` the backups bucket; change either if you like.
 
 ## 2. Create the backups bucket
 
 ```bash
-npx wrangler r2 bucket create datapad-backups
+npx wrangler@4 r2 bucket create datapad-backups
 ```
 
-`wrangler.jsonc` binds the bucket as `BACKUPS`, and a deploy whose bucket
+`cloudflare.config.ts` binds the bucket as `BACKUPS`, and a deploy whose bucket
 does not exist fails, so this comes first. The bucket stays private;
 nothing serves it publicly. Each user gets a folder named by their email:
 the `main` space's backups sit directly in it
 (`<email>/datapad-YYYY-MM-DD.json`), and every other space's in a
 subfolder named by its id (`<email>/<spaceId>/datapad-YYYY-MM-DD.json`).
 
-When the backup runs is two vars in `wrangler.jsonc`: `BACKUP_HOUR` (0–23,
+When the backup runs is two values in `cloudflare.config.ts`: `BACKUP_HOUR` (0–23,
 default `3`) and `BACKUP_TIME_ZONE` (an IANA zone, default
 `America/New_York`). Each user's Durable Object books its own alarm for that
 hour. See [data.md § Backups](data.md#backups) for retention and restoring.
@@ -71,7 +71,7 @@ npm run deploy
 ```
 
 This publishes `datapad` at `https://datapad.<your-subdomain>.workers.dev`.
-With `ACCESS_AUD` empty in `wrangler.jsonc`, the Worker answers **401 to
+With `ACCESS_AUD` empty in `cloudflare.config.ts`, the Worker answers **401 to
 everything**: it fails closed until Access is set up. That is expected.
 
 `DEV_ACCESS_EMAIL` only ever lives in `.dev.vars`, which is never deployed,
@@ -80,7 +80,7 @@ and it is ignored whenever `ACCESS_AUD` is set, and on any hostname but
 
 This first deploy from your machine is the only one that may go out
 without Access. The GitHub Actions deploy (below) runs
-`bun scripts/check-deploy.ts` first and fails when `wrangler.jsonc` has an
+`bun scripts/check-deploy.ts` first and fails when `cloudflare.config.ts` has an
 empty `ACCESS_AUD` or `ACCESS_TEAM_DOMAIN`, or any `DEV_ACCESS_EMAIL`. Run
 it yourself before a manual deploy if you like.
 
@@ -101,18 +101,18 @@ in your account, and `workers.dev` is not one. Workers has its own switch:
    another identity provider if you prefer.
 5. Optional but recommended: on the application's **Additional settings**
    → **Cookie settings**, turn on HttpOnly and set SameSite to Lax.
-6. Put the two values in `wrangler.jsonc` (they are public). The Worker
+6. Put the two values in `cloudflare.config.ts` (they are public). The Worker
    accepts the team domain with or without `https://`:
 
-   ```jsonc
-   "vars": {
-     "ACCESS_TEAM_DOMAIN": "<team>.cloudflareaccess.com",
-     "ACCESS_AUD": "<POLICY_AUD>"
-   }
+   ```ts
+   // DEPLOYMENTS.production
+   accessAud: '<POLICY_AUD>',
+   // worker.env
+   ACCESS_TEAM_DOMAIN: bindings.text('<team>.cloudflareaccess.com'),
    ```
 
    Set them here, not under the Worker's Settings → Variables: every deploy
-   replaces dashboard vars with the ones in `wrangler.jsonc`.
+   replaces dashboard vars with the ones in `cloudflare.config.ts`.
 7. Deploy again (`npm run deploy`, or push to `main` with the workflow
    below).
 
@@ -156,24 +156,24 @@ Datapad is an MCP server at `/mcp` ([mcp.md](mcp.md)). An MCP client
 cannot sign in with Access, so it gets an OAuth token from Datapad
 instead, and two things make that work.
 
-**The `OAUTH_KV` namespace.** `wrangler.jsonc` binds it without an id, and
-`wrangler deploy` creates it the first time (named `datapad-oauth-kv`) and
+**The `OAUTH_KV` namespace.** `cloudflare.config.ts` binds it without an id, and
+the first deploy creates it (named `datapad-oauth-kv`) and
 reuses it after. To make it yourself instead:
 
 ```bash
-npx wrangler kv namespace create OAUTH_KV
+npx wrangler@4 kv namespace create OAUTH_KV
 ```
 
 and put the `id` it prints on the binding:
-`"kv_namespaces": [{ "binding": "OAUTH_KV", "id": "<id>" }]`. The id is not
+`OAUTH_KV: bindings.kv({ id: '<id>' })`. The id is not
 a secret. The namespace holds registered clients and grants, and tokens and
 codes only as hashes.
 
 **The `REGISTER_LIMIT` rate limiter.** `/oauth/register` is open to
-anyone and each registration is a KV write, so `wrangler.jsonc` binds a
+anyone and each registration is a KV write, so `cloudflare.config.ts` binds a
 [rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 that allows five a minute per client IP; the next gets `429`. Nothing to
-create: `wrangler deploy` sets it up. Its `namespace_id` (`"225"`) is any
+create: the deploy sets it up. Its `registerLimit` (`'225'`) is any
 positive integer you choose, and must not be one another Worker in your
 account uses for a different limiter; change it if it is. A registered
 client nobody approves expires from `OAUTH_KV` after 60 days by itself.
@@ -282,14 +282,15 @@ Without the secret the deploy job is skipped and the run stays green, so
 forks and fresh clones are safe.
 
 The e2e job signs in with the dev bypass (it writes a `.dev.vars` with
-`DEV_ACCESS_EMAIL` and an empty `ACCESS_AUD` for the preview build only). It
+`DEV_ACCESS_EMAIL` and an empty `ACCESS_AUD` for the suite's own `--mode e2e` build
+only). It
 never uses real credentials.
 
 ### Staging
 
 Staging is a lasting place to try changes before production. The
 `staging` branch deploys to a second Worker, `datapad-v2`. It is the
-`staging` environment in `wrangler.jsonc`, and it shares nothing with
+`staging` entry of `DEPLOYMENTS` in `cloudflare.config.ts`, and it shares nothing with
 production: its own Worker (and so its own Durable Objects), backups
 bucket, `OAUTH_KV`, `REGISTER_LIMIT` counter and Access application. Its
 names date from when staging was the v2 trunk; they stay, because
@@ -303,21 +304,21 @@ The usual flow:
   `staging` afterward so the two do not drift.
 
 `.github/workflows/deploy.yml` picks the target from the branch. A
-successful CI run on `main` deploys production. One on `staging` builds with `CLOUDFLARE_ENV=staging` (the Vite plugin then writes the
-staging config that `wrangler deploy` ships) and deploys `datapad-v2`
+successful CI run on `main` deploys production. One on `staging` builds with `--mode staging` (the Vite plugin then writes the
+staging config that `cf deploy --prebuilt` ships) and deploys `datapad-v2`
 under the GitHub environment `staging`. `bun scripts/check-deploy.ts`
-checks the top-level vars and every environment's, so it refuses an empty
+checks production's config and staging's, so it refuses an empty
 `ACCESS_AUD` or `ACCESS_TEAM_DOMAIN`, or any `DEV_ACCESS_EMAIL`, in
 either.
 
 To set it up once:
-1. Create the bucket: `npx wrangler r2 bucket create datapad-v2-backups`.
+1. Create the bucket: `npx wrangler@4 r2 bucket create datapad-v2-backups`.
 2. Create an Access application for the staging hostname
    (`datapad-v2.<subdomain>.workers.dev`), with the same Allow policy as
    production, as in [step 4](#4-put-cloudflare-access-in-front). Put its
-   audience tag in `env.staging.vars.ACCESS_AUD`. Every Access rule holds
+   audience tag in `DEPLOYMENTS.staging.accessAud`. Every Access rule holds
    unchanged; never add a Bypass for the whole Worker.
-3. Give `env.staging.ratelimits` a `namespace_id` of its own (production
+3. Give `DEPLOYMENTS.staging` a `registerLimit` of its own (production
    uses `225`, staging `327`), so the two Workers do not share a counter.
 4. Leave the `OAUTH_KV` binding without an id. The first staging deploy
    creates the Worker's own namespace. Check under Storage & Databases →
@@ -401,11 +402,11 @@ npm run dev
 ```
 
 Change `DEV_ACCESS_EMAIL` to get a fresh, empty Datapad. Local data lives
-in `.wrangler/state`; delete that folder to start over.
+in `.cloudflare/state`; delete that folder to start over.
 
 ## Observability
 
-Workers observability is on in `wrangler.jsonc`. The Worker logs one JSON
+Workers observability is on in `cloudflare.config.ts`. The Worker logs one JSON
 line per error (the path, the request id and the error's message, never an
 email or content), one per crash a browser reports, one per security event
 and one per backup. `npm run tail` streams live logs;
@@ -441,8 +442,8 @@ for Notifications (account level) and the Worker's Observability tab.
 ## Updating
 
 Pull, `bun install`, `npm run check && npm run build && npm test`, then
-deploy. Durable Object migrations are listed in `wrangler.jsonc`; never edit
-or remove an applied one. The object's own schema (`SCHEMA_VERSION` in
+deploy. The Durable Object class is declared under `exports` in
+`cloudflare.config.ts`; never rename or remove it. The object's own schema (`SCHEMA_VERSION` in
 `worker/datapad.ts`) upgrades itself on the first wake after a deploy, in
 one transaction, and a failed upgrade leaves the old layout whole.
 
@@ -456,10 +457,10 @@ Every deploy is a Worker version. List them, then put an earlier one back
 in seconds:
 
 ```bash
-npx wrangler deployments list     # what was deployed, newest first
-npx wrangler versions list        # every uploaded version, with its id
-npx wrangler rollback             # the previous version
-npx wrangler rollback <version-id>
+npx wrangler@4 deployments list --name datapad  # what was deployed, newest first
+npx wrangler@4 versions list --name datapad     # every uploaded version, with its id
+npx wrangler@4 rollback --name datapad          # the previous version
+npx wrangler@4 rollback <version-id> --name datapad
 ```
 
 The dashboard does the same (Workers & Pages → your Worker → Deployments).
@@ -478,7 +479,7 @@ Datapad's data is from a newer version; deploy that version again".
 words, the log has `"what":"startup"` lines, and the app shows Offline.
 Nothing is lost. Either:
 
-- **Redeploy forward:** `npx wrangler rollback <newer-version-id>`, or
+- **Redeploy forward:** `npx wrangler@4 rollback <newer-version-id> --name datapad`, or
   deploy that commit again. The app reconnects on its own. Then fix
   forward from there.
 - **Restore a backup taken before the bump,** if the newer version is the

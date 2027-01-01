@@ -41,7 +41,7 @@ Browser ──HTTPS──▶ Cloudflare Access (login, session cookie, signed JW
 ## Requests
 
 Every request reaches the Worker first (`run_worker_first: true` in
-`wrangler.jsonc`), static assets included. The Worker verifies the Access
+`cloudflare.config.ts`), static assets included. The Worker verifies the Access
 JWT before it looks at the path; a request that fails gets `401`, as JSON
 for `/api/*`, a short page for everything else, and a refused upgrade for
 `/ws`. Assets are then served through the `ASSETS` binding, which still
@@ -319,7 +319,7 @@ it:
 
 ## Logs
 
-`npm run tail` (`wrangler tail`) streams the Worker's and the object's
+`npm run tail` (`cf observability tail`) streams the Worker's and the object's
 logs; Workers observability keeps them in the dashboard. Each line the
 code writes is one JSON object. None carries an email, a token, a request
 body or anything from a document: the path, the error's message, ids and
@@ -349,6 +349,6 @@ carries the same, so an id read off a failure finds the line.
 | `{"level":"warn","message":"ACCESS DISABLED: …"}`               | The dev bypass is on (`ACCESS_AUD` empty and `DEV_ACCESS_EMAIL` set). Once per isolate. Never in a deployment.                                  |
 
 Cloudflare's own fields come with each line: time, outcome, the request's
-method and URL, and, in `wrangler tail`, the client's IP and country. A
+method and URL, and, in the live tail, the client's IP and country. A
 401 from the Worker logs nothing of its own; Access's logs (Zero Trust →
 Logs) record sign-ins.

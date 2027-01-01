@@ -346,7 +346,7 @@ as it is (migrated on the way in, below):
 ## Backups
 
 Every night at `BACKUP_HOUR` in `BACKUP_TIME_ZONE` (3 AM America/New_York
-unless you change the vars in `wrangler.jsonc`) your Durable Object's
+unless you change the values in `cloudflare.config.ts`) your Durable Object's
 alarm writes each space's export JSON to the `BACKUPS` R2 bucket (the
 day in that zone), deletes all but that space's latest 30, and books the
 next night. A space with no documents writes nothing.
@@ -367,7 +367,7 @@ An empty space has nothing to copy.
 
 **How long they stay** is up to you. By default nothing prunes them: they
 stay until you delete them. To have them go by themselves, set
-`BEFORE_COPIES_MAX_DAYS` in `wrangler.jsonc` to a number of days (say
+`BEFORE_COPIES_MAX_DAYS` in `cloudflare.config.ts` to a number of days (say
 `"90"`) and deploy; every night the backup alarm then deletes each
 `before-*` file under your email older than that, by its upload time, in
 every space's folder and a deleted space's too. Nothing else is touched:
@@ -387,7 +387,7 @@ nothing else is deleted. A document you created after the backup stays.
 **Restore without the app** (say the Worker is broken):
 
 ```bash
-npx wrangler r2 object get "datapad-backups/you@example.com/datapad-2026-10-24.json" \
+npx wrangler@4 r2 object get "datapad-backups/you@example.com/datapad-2026-10-24.json" \
   --file datapad-2026-10-24.json --remote
 ```
 
@@ -449,12 +449,11 @@ it, or delete the folder (`<email>/<spaceId>/`) in the dashboard.
   only code path that deletes everything, and nothing runs it on a timer.
   The space's export is written to R2 first (`before-erase-…`, above).
 
-- **Everyone's data, and the class:** add a migration to `wrangler.jsonc`
-  that deletes the class, `{ "tag": "v2", "deleted_classes":
-  ["DatapadObject"] }`, remove the `DATAPAD` binding and deploy. Cloudflare
+- **Everyone's data, and the class:** in `cloudflare.config.ts`, replace
+  the class's entry under `exports` with `exports.durableObject({ state:
+  'deleted' })`, remove the `DATAPAD` binding and deploy. Cloudflare
   then deletes every Datapad object and its storage. Empty the `BACKUPS`
-  bucket too. To start again, add the class back under a new migration tag
-  (`new_sqlite_classes`). This cannot be undone; export first if in doubt.
+  bucket too. To start again, restore both lines and deploy again. This cannot be undone; export first if in doubt.
 
 ### Every store, for one email
 
@@ -466,12 +465,13 @@ if you might want it back.
 
 1. **MCP grants (KV).** While the app still works, Settings → Connected
    apps → revoke each one: that deletes the grant and its tokens. Then
-   check nothing is left, and delete what is:
+   check nothing is left, and delete what is (`<id>` is the namespace's,
+   under Storage & Databases → KV):
 
    ```bash
-   npx wrangler kv key list --binding OAUTH_KV --remote --prefix "grant:you%40example.com:"
-   npx wrangler kv key list --binding OAUTH_KV --remote --prefix "token:you%40example.com:"
-   npx wrangler kv key delete --binding OAUTH_KV --remote "<name from the list>"
+   npx wrangler@4 kv key list --namespace-id <id> --remote --prefix "grant:you%40example.com:"
+   npx wrangler@4 kv key list --namespace-id <id> --remote --prefix "token:you%40example.com:"
+   npx wrangler@4 kv key delete --namespace-id <id> --remote "<name from the list>"
    ```
 
    The `client:…` keys are the apps' registrations, not tied to an email;
@@ -487,16 +487,16 @@ if you might want it back.
    it, then remove the rule:
 
    ```bash
-   npx wrangler r2 bucket lifecycle add datapad-backups delete-you "you@example.com/" --expire-days 1
+   npx wrangler@4 r2 bucket lifecycle add datapad-backups delete-you "you@example.com/" --expire-days 1
    # a day or two later, once the folder is empty:
-   npx wrangler r2 bucket lifecycle remove datapad-backups --name delete-you
+   npx wrangler@4 r2 bucket lifecycle remove datapad-backups --name delete-you
    ```
 
    Do this last: erasing and deleting spaces write `before-*` copies.
 
 If you run staging and imported your data there, do all three again on
-staging: its Settings → Connected apps and `OAUTH_KV` (add `--env
-staging` to the `wrangler kv` commands), its object, and the
+staging: its Settings → Connected apps and `OAUTH_KV` (its own
+namespace, so its own `<id>` in the commands), its object, and the
 `you@example.com/` folder in `datapad-v2-backups`.
 
 Access keeps its own sign-in logs (Zero Trust → Logs) for its retention
