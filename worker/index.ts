@@ -48,7 +48,7 @@ export { DatapadObject } from './datapad';
 
 /**
  * Every request reaches this Worker first (`run_worker_first` in
- * wrangler.jsonc), static assets included. The first thing it does is check
+ * cloudflare.config.ts), static assets included. The first thing it does is check
  * Cloudflare Access; nothing, not even index.html, is served without a
  * verified email. That email, and only that email, names the user's
  * Durable Object.

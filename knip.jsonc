@@ -3,9 +3,9 @@
 // is unused; ignore something here only with the reason beside it.
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The app's entry (index.html → src/main.tsx), the Worker's (wrangler)
-  // and Vite, Vitest and Playwright's configs are found by knip's plugins.
-  // These are the rest.
+  // The app's entry (index.html → src/main.tsx), and Vite,
+  // Vitest and Playwright's configs are found by knip's plugins. These are
+  // the rest; the Worker's entry is named in cloudflare.config.ts.
   "entry": [
     "src/lib/summary.worker.ts",
     "scripts/*.ts",

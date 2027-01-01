@@ -328,7 +328,7 @@ and observability audits (#39, #53–#58) follow the release.
 2. Policy: Allow, include _Emails_ = the owner's address. Identity provider:
    One-time PIN is enough; add Google if preferred.
 3. Copy the application's **AUD tag** and the team domain
-   (`<team>.cloudflareaccess.com`). Put them in `wrangler.jsonc` vars as
+   (`<team>.cloudflareaccess.com`). Put them in `cloudflare.config.ts` as
    `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` (both are public values).
 4. Deploy. The Worker validates every request's JWT against
    `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`.

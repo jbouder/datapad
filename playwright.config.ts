@@ -20,7 +20,7 @@ process.env.TZ = TZ;
  * does not do.
  *
  * Sign-in uses the dev Access bypass: .dev.vars must set DEV_ACCESS_EMAIL
- * and wrangler.jsonc's ACCESS_AUD must be empty (CI writes the file). Each
+ * and ACCESS_AUD must be empty there (CI writes the file). Each
  * test then signs in as its own address (e2e/fixtures.ts), so each gets an
  * empty Durable Object.
  *
@@ -63,7 +63,7 @@ export default defineConfig({
   webServer: {
     // VITE_DEV_COMPONENTS adds /dev/components (the shared inputs) for the
     // a11y suite; the deployed build never has it.
-    command: `VITE_DEV_COMPONENTS=1 npx vite build && npx vite preview --port ${PORT} --strictPort`,
+    command: `VITE_DEV_COMPONENTS=1 npx vite build --mode e2e && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !CI,
     timeout: 180_000,

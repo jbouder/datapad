@@ -9,7 +9,7 @@ import { buildInfo } from './build-info';
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      wrangler: { configPath: './wrangler.jsonc' },
+      config: './cloudflare.config.ts',
     }),
   ],
   // The version and commit, as the build defines them (#237).

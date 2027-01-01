@@ -1,7 +1,7 @@
 import type { DatapadObject } from './datapad';
 
 /**
- * `wrangler types` writes the global `Env` from wrangler.jsonc, but it cannot
+ * `cf workers types` writes the global `Env` from cloudflare.config.ts, but it cannot
  * know the Durable Object's class, the dev-only variable, or that the Access
  * vars are any string (they are generated as the literal "").
  */

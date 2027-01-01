@@ -2,10 +2,10 @@
 # Never committed, never deployed.
 
 # Who you are while developing. Honored ONLY while ACCESS_AUD is empty
-# (wrangler.jsonc), which is never the case in production. Each address gets
+# which is never the case in production. Each address gets
 # its own Durable Object, so changing it gives you an empty Datapad.
 DEV_ACCESS_EMAIL=dev@example.com
 
-# Keeps the bypass working locally after ACCESS_AUD is set in wrangler.jsonc
-# (.dev.vars overrides vars for `npm run dev` and `vite preview` only).
+# Empty, so the bypass works. Read by `npm run dev` and by builds made with
+# `--mode e2e`; a deployment takes ACCESS_AUD from cloudflare.config.ts.
 ACCESS_AUD=

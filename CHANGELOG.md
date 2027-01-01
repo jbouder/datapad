@@ -19,6 +19,9 @@ changes the format says so here under **Export format**.
 
 ### Changed
 
+- Self-hosting: the Worker is configured in `cloudflare.config.ts`, which
+  replaces `wrangler.jsonc`, and deploys with `cf deploy`. Move your own
+  values across before you update (docs/self-hosting.md).
 - Meeting mode is no longer full screen. A meeting opens in the app's
   frame like any other page, with the rail, top bar and tab bar.
 - Today hides the Scratch card while Scratch is empty. Scratch is
