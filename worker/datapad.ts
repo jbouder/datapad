@@ -146,13 +146,11 @@ type RunOutcome =
   | { kind: 'refused'; error: string };
 
 export type ImportOutcome =
-  | { ok: true; imported: Counts }
-  | { ok: false; error: string };
+  { ok: true; imported: Counts } | { ok: false; error: string };
 
 /** What a change to the list of spaces came to: the result, or why not. */
 export type SpaceOutcome<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  { ok: true; value: T } | { ok: false; error: string };
 
 /** `moveProject()`: done, or why not. */
 export type MoveOutcome = { ok: true } | { ok: false; error: string };
@@ -162,8 +160,7 @@ export type MoveOutcome = { ok: true } | { ok: false; error: string };
  * another space (`token`), or because of the space itself (`refused`).
  */
 export type DeleteOutcome =
-  | { ok: true }
-  | { ok: false; why: 'token' | 'refused'; error: string };
+  { ok: true } | { ok: false; why: 'token' | 'refused'; error: string };
 
 /**
  * The single sequence number from before spaces. Read once, by the

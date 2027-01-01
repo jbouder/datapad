@@ -14,13 +14,7 @@ export { DURATION, EASE };
 
 /** What a view transition is for; `src/index.css` scopes names by it. */
 export type ViewTransitionType =
-  | 'default'
-  | 'page'
-  | 'theme'
-  | 'filter'
-  | 'layout'
-  | 'space'
-  | 'rail';
+  'default' | 'page' | 'theme' | 'filter' | 'layout' | 'space' | 'rail';
 
 /**
  * Run a React state update inside a view transition, or just run it.
